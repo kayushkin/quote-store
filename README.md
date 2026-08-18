@@ -47,3 +47,11 @@ curl -s http://localhost:8309/tags
 ```
 
 `CONTRACT.md` is the route table and the field-by-field reference.
+
+## See it
+
+dash proxies this store at `/api/quotes/*` and puts it on the top navbar as
+**📖 Quotes** (`dash.kayushkin.com/quotes`): the passages with the attribution
+this store joined, tag chips that are also the filter, an author filter, a
+shuffle, and a composer that sends the author and work as names for this store
+to resolve. Its browser coverage is `dash/e2e/quotes.spec.ts`.
