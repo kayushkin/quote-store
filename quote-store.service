@@ -1,0 +1,15 @@
+[Unit]
+Description=Quote Store — quotes, the authors who said them, and the works they came from
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/home/kayushkincom/bin/quote-store
+Environment=QUOTE_STORE_ADDR=:8309
+Environment=HOME=/home/kayushkincom
+WorkingDirectory=/home/kayushkincom/repos/quote-store
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
