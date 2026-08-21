@@ -26,6 +26,29 @@ echo "==> Building $BINARY (tags: $GO_TAGS)..."
 go build -tags "$GO_TAGS" -o "$BINARY" ./cmd/quote-store
 echo "    built: $(ls -lh "$BINARY" | awk '{print $5}')"
 
+# Provenance. Asserted here, BEFORE the unit install and before the service is
+# stopped -- not after the binary lands. `go build` writes no VCS stamp when it
+# cannot find a .git DIRECTORY, and it does not fail when that happens, not even
+# with -buildvcs=true; the usual cause is building from a git worktree, whose
+# .git is a pointer file. Such a binary compiles perfectly and reads clean in the
+# log, so checking later would stop the live service, install an untraceable
+# binary, and only then tell us it cannot be traced to a commit.
+echo "==> Checking provenance..."
+buildinfo="$(go version -m "$BINARY")"
+vcs_revision="$(printf '%s\n' "$buildinfo" | awk -F= '$1 ~ /[[:space:]]vcs\.revision$/ {print $2}')"
+vcs_modified="$(printf '%s\n' "$buildinfo" | awk -F= '$1 ~ /[[:space:]]vcs\.modified$/ {print $2}')"
+if [ -z "$vcs_revision" ]; then
+  echo "    REFUSING TO INSTALL: this binary carries no vcs.revision, so nothing can tie" >&2
+  echo "    it back to a commit. Build from a real clone or checkout, not a worktree." >&2
+  exit 1
+fi
+echo "    vcs.revision=$vcs_revision"
+if [ "$vcs_modified" = "true" ]; then
+  echo "    WARNING: built from a DIRTY tree (vcs.modified=true). $vcs_revision names the" >&2
+  echo "    commit this binary was built NEAR, not the source it was built FROM, and that" >&2
+  echo "    source is not recoverable from any commit. Commit first for a reproducible build." >&2
+fi
+
 echo "==> Installing systemd unit..."
 mkdir -p "$(dirname "$UNIT_DEST")"
 cp "$UNIT_SRC" "$UNIT_DEST"
