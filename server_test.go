@@ -136,7 +136,10 @@ func TestBadInputIsFourHundredAndMissingRowIsFourOhFour(t *testing.T) {
 
 func TestDeletingAnAuthorWithQuotesIsAConflict(t *testing.T) {
 	srv := newTestServer(t)
-	_, body := do(t, srv, "POST", "/quotes", map[string]any{"text": wattsQuote, "author": "Alan Watts"})
+	status, body := do(t, srv, "POST", "/quotes", map[string]any{"text": wattsQuote, "author": "Alan Watts"})
+	if status != http.StatusCreated {
+		t.Fatalf("setup POST /quotes = %d (want 201): %s", status, body)
+	}
 	var q Quote
 	if err := json.Unmarshal(body, &q); err != nil {
 		t.Fatalf("decode: %v", err)
@@ -153,7 +156,9 @@ func TestRandomIsNotReadAsAnID(t *testing.T) {
 		// RandomQuote — not a 404 from looking up a quote with id 0.
 		t.Fatalf("GET /quotes/random on an empty store = %d, want 404", status)
 	}
-	do(t, srv, "POST", "/quotes", map[string]any{"text": wattsQuote, "author": "Alan Watts"})
+	if status, body := do(t, srv, "POST", "/quotes", map[string]any{"text": wattsQuote, "author": "Alan Watts"}); status != http.StatusCreated {
+		t.Fatalf("setup POST /quotes = %d (want 201): %s", status, body)
+	}
 	status, body := do(t, srv, "GET", "/quotes/random", nil)
 	if status != http.StatusOK {
 		t.Fatalf("GET /quotes/random = %d: %s", status, body)
@@ -169,7 +174,10 @@ func TestRandomIsNotReadAsAnID(t *testing.T) {
 
 func TestDeleteIsReversibleAndHardDeleteIsNot(t *testing.T) {
 	srv := newTestServer(t)
-	_, body := do(t, srv, "POST", "/quotes", map[string]any{"text": wattsQuote})
+	status, body := do(t, srv, "POST", "/quotes", map[string]any{"text": wattsQuote})
+	if status != http.StatusCreated {
+		t.Fatalf("setup POST /quotes = %d (want 201): %s", status, body)
+	}
 	var q Quote
 	if err := json.Unmarshal(body, &q); err != nil {
 		t.Fatalf("decode: %v", err)
