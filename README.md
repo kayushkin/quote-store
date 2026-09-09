@@ -55,3 +55,7 @@ dash proxies this store at `/api/quotes/*` and puts it on the top navbar as
 this store joined, tag chips that are also the filter, an author filter, a
 shuffle, and a composer that sends the author and work as names for this store
 to resolve. Its browser coverage is `dash/e2e/quotes.spec.ts`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
