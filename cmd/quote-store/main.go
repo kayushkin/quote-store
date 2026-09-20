@@ -9,17 +9,18 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/kayushkin/llm-bridge/servicesettings"
 	quotestore "github.com/kayushkin/quote-store"
 )
 
 func main() {
-	addr := os.Getenv("QUOTE_STORE_ADDR")
-	if addr == "" {
-		addr = ":8309"
+	settings, err := quotestore.NewSettingsRegistry(servicesettings.ProcessEnvironment())
+	if err != nil {
+		log.Fatalf("read settings: %v", err)
 	}
-	dataDir := os.Getenv("QUOTE_STORE_DATA_DIR")
+	addr := settings.String(quotestore.SettingListenAddress)
 
-	store, err := quotestore.Open(dataDir)
+	store, err := quotestore.Open(settings.String(quotestore.SettingDataDirectory))
 	if err != nil {
 		log.Fatalf("open store: %v", err)
 	}
@@ -27,6 +28,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	quotestore.RegisterHandlers(mux, store)
+	quotestore.RegisterSettingsHandler(mux, settings)
 
 	srv := &http.Server{
 		Addr:              addr,

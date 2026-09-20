@@ -83,6 +83,7 @@ current rows happen to use.
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/health` | |
+| GET | `/settings` | every environment variable the service reads, as llm-bridge `msg.ServiceSettings`: the value in force, its default and where it came from. Read-only: no setting is editable and `PUT /settings/{key}` is not mounted |
 | GET | `/work-kinds` | the two vocabularies |
 | GET | `/tags` | every tag on a live quote, with counts, most used first |
 | GET | `/quotes` | `q`, `author_id`, `work_id`, `tag`, `status`, `language`, `limit`, `offset`, `include_deleted`. Returns `{quotes, total}`, where `total` ignores limit/offset |
