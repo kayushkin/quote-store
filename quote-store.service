@@ -8,7 +8,7 @@ ExecStart=/home/kayushkincom/bin/quote-store
 Environment=QUOTE_STORE_ADDR=:8309
 Environment=HOME=/home/kayushkincom
 WorkingDirectory=/home/kayushkincom/repos/quote-store
-Restart=on-failure
+Restart=always
 RestartSec=5
 
 [Install]
